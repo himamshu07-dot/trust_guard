@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+    <title>TrustGuard Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    
+    <script id="tailwind-config">
+        tailwind.config = { 
+            darkMode: "class", 
+            theme: { 
+                extend: { 
+                    colors: { 
+                        "primary": "#00f0ff", // Neon Cyan
+                        "secondary": "#ff00e6", // Neon Purple
+                        "tertiary": "#8a2be2", // Deep purple
+                        "surface": "#050b14", // Deep dark blue
+                        "surface-container": "rgba(10, 15, 30, 0.4)", // Glass
+                        "surface-container-highest": "rgba(255, 255, 255, 0.05)",
+                        "on-surface": "#ffffff",
+                        "on-surface-variant": "#a1a1aa",
+                        "outline-variant": "rgba(255, 255, 255, 0.1)",
+                        "error": "#ff2a2a",
+                    }, 
+                    fontFamily: { 
+                        "sans": ["Outfit", "sans-serif"], 
+                        "mono": ["JetBrains Mono", "monospace"] 
+                    } 
+                } 
+            } 
+        };
+    </script>
+    <style>
+        body { 
+            background-color: #050b14; 
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 240, 255, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(255, 0, 230, 0.08), transparent 25%),
+                linear-gradient(to right, rgba(0, 240, 255, 0.03) 1px, transparent 1px), 
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            overscroll-behavior: none;
+            min-height: 100vh;
+        } 
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .neon-btn {
+            background: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+            color: #000;
+        }
+        .neon-btn:hover {
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.7);
+            transform: translateY(-1px);
+        }
+        .ai-btn {
+            background: linear-gradient(135deg, #ff00e6 0%, #8a2be2 100%);
+            box-shadow: 0 0 15px rgba(255, 0, 230, 0.4);
+            color: #fff;
+        }
+        .ai-btn:hover {
+            box-shadow: 0 0 25px rgba(255, 0, 230, 0.7);
+            transform: translateY(-1px);
+        }
+        .gradient-text {
+            background: linear-gradient(to right, #00f0ff, #ff00e6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="flex flex-col relative">
+
+    <header class="fixed top-0 inset-x-0 z-50 glass-panel border-b-0 rounded-none shadow-none pt-safe">
+        <div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded bg-primary/20 border border-primary/50 flex items-center justify-center shadow-[0_0_10px_rgba(0,240,255,0.3)]">
+                    <span class="material-symbols-outlined text-primary text-[20px]">security</span>
+                </div>
+                <span class="text-2xl font-extrabold tracking-tight gradient-text">TrustGuard</span>
+            </div>
+            <div class="px-3 py-1 border border-primary/40 rounded-full bg-primary/10 shadow-[0_0_10px_rgba(0,240,255,0.2)]">
+                <span class="text-[10px] uppercase font-bold tracking-widest text-primary whitespace-nowrap">Premium</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 pt-20 pb-[120px] relative overflow-y-auto">
+        
+        <!-- AUDIT VIEW (The Scanner) -->
+        <section id="view-audit" class="w-full h-full px-5 flex flex-col gap-5 max-w-2xl mx-auto">
+            
+            <div class="glass-panel p-5 rounded-2xl">
+                <h2 class="text-xl font-bold mb-4 flex items-center gap-2 text-on-surface">
+                    <span class="material-symbols-outlined text-primary">radar</span> 
+                    Threat Scanner
+                </h2>
+                
+                <div id="qr-reader" class="hidden rounded-xl overflow-hidden border border-outline-variant w-full bg-surface-container mb-4"></div>
+                
+                <textarea id="messageInput" class="w-full h-32 bg-black/40 rounded-xl p-4 text-on-surface border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-mono text-sm transition-all placeholder:text-on-surface-variant/50" placeholder="Paste suspicious SMS, Email headers, or URLs here..."></textarea>
+                
+                <div class="flex gap-3 w-full mt-4">
+                    <button onclick="App.scanQR()" class="flex-1 py-3 rounded-xl glass-panel hover:bg-white/5 text-on-surface uppercase text-xs font-bold tracking-widest transition-all flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">qr_code_scanner</span> QR
+                    </button>
+                    <button onclick="App.analyzeRisk()" class="flex-[2] py-3 rounded-xl neon-btn uppercase text-xs font-extrabold tracking-widest transition-all">
+                        Analyze Risk
+                    </button>
+                </div>
+                
+                <button onclick="App.runAIScan()" class="w-full py-3 mt-3 rounded-xl ai-btn uppercase text-xs font-extrabold tracking-widest transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">neurology</span> Deep AI Scan
+                </button>
+            </div>
+
+            <!-- Audit Results Display -->
+            <div id="auditResults" class="hidden glass-panel p-5 rounded-2xl mb-8">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- HISTORY VIEW -->
+        <section id="view-history" class="hidden flex flex-col w-full h-full max-w-2xl mx-auto">
+            <div class="px-5 pb-4 sticky top-[64px] z-10 glass-panel border-x-0 border-t-0 rounded-none shadow-none pt-4">
+                <div class="relative w-full">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary text-[20px]">search</span>
+                    <input class="w-full h-12 bg-black/40 rounded-xl pl-11 pr-4 text-on-surface border border-outline-variant placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono text-sm transition-all" placeholder="Search past scans..." type="text"/>
+                </div>
+            </div>
+            
+            <div id="historyListContainer" class="flex-1 px-5 flex flex-col gap-4 py-6">
+                <!-- Injected via JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-6 inset-x-5 z-50 max-w-md mx-auto glass-panel rounded-2xl px-2 py-2 flex justify-around items-center">
+        <a class="flex flex-col items-center justify-center gap-1 w-16 h-12 text-on-surface-variant hover:text-white transition-colors" data-path="vault" href="#">
+            <span class="material-symbols-outlined text-[22px]">dashboard</span>
+            <span class="text-[9px] uppercase font-bold tracking-wider">Vault</span>
+        </a>
+        <a class="flex flex-col items-center justify-center gap-1 w-16 h-12 text-primary transition-colors nav-item-active drop-shadow-[0_0_8px_rgba(0,240,255,0.6)]" data-path="audit" href="#">
+            <span class="material-symbols-outlined text-[22px]">security</span>
+            <span class="text-[9px] uppercase font-bold tracking-wider">Audit</span>
+        </a>
+        <a class="flex flex-col items-center justify-center gap-1 w-16 h-12 text-on-surface-variant hover:text-white transition-colors" data-path="history" href="#">
+            <span class="material-symbols-outlined text-[22px]">history</span>
+            <span class="text-[9px] uppercase font-bold tracking-wider">History</span>
+        </a>
+        <a class="flex flex-col items-center justify-center gap-1 w-16 h-12 text-on-surface-variant hover:text-white transition-colors" data-path="node" href="#">
+            <span class="material-symbols-outlined text-[22px]">settings</span>
+            <span class="text-[9px] uppercase font-bold tracking-wider">Node</span>
+        </a>
+    </nav>
+
+    <!-- App Logic -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
